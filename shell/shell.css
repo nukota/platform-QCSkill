@@ -1,0 +1,58 @@
+/* Chỉ áp dụng cho cổng. Game chạy trong iframe nên không nhận CSS này. */
+:root{--bg:#F5F5F3;--card:#fff;--line:#D9D9D6;--ink:#1E1E1E;--mut:#5C5C58;--acc:#2457C5;--warn:#8A3F06;--warnbg:#FFF7ED}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+a{color:var(--acc)}
+h1{font-size:24px;line-height:1.3;margin:0}
+h2{font-size:18px;line-height:1.3;margin:0}
+p{margin:0}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.muted{color:var(--mut)}
+.small{font-size:13px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1px solid var(--acc);border-radius:8px;background:var(--acc);color:#fff;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+.btn.quiet{background:none;border-color:transparent;color:var(--acc);padding:0 8px}
+
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:4px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.brand{font-size:18px;font-weight:800;color:var(--ink);text-decoration:none}
+.top nav{display:flex}
+.top nav a{display:flex;align-items:center;min-height:44px;padding:0 10px;color:var(--mut);font-weight:600;text-decoration:none;border-bottom:2px solid transparent}
+.top nav a[aria-current]{color:var(--acc);border-color:var(--acc)}
+.who{margin-left:auto;max-width:100%;overflow-wrap:anywhere}
+
+.wrap{display:grid;gap:16px;max-width:1100px;margin:0 auto;padding:24px 16px 48px}
+.roadmap{list-style:none;counter-reset:stage;margin:8px 0 0;padding:0}
+.stage{counter-increment:stage;position:relative;display:grid;gap:4px;padding:0 0 28px 52px}
+.stage::before{content:counter(stage);position:absolute;left:0;top:-4px;display:grid;place-items:center;width:34px;height:34px;border:2px solid var(--mut);border-radius:50%;background:var(--bg);font-weight:700}
+.stage:not(:last-child)::after{content:'';position:absolute;left:16px;top:34px;bottom:8px;width:2px;background:var(--line)}
+.stage.done::before{content:'✓';background:var(--acc);border-color:var(--acc);color:#fff}
+.stage-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
+.stage .games{margin-top:10px}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px}
+.game{display:flex;flex-direction:column;gap:6px;padding:20px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
+.game:hover{border-color:var(--acc)}
+.game .icon{font-size:36px;line-height:1.2}
+.game strong{font-size:17px}
+.empty{display:grid;justify-items:center;gap:8px;padding:56px 16px;border:1px dashed var(--line);border-radius:12px;text-align:center}
+.problems{padding:14px 18px;background:var(--warnbg);color:var(--warn);border:1px solid currentColor;border-radius:12px;overflow-wrap:anywhere}
+.problems ul{margin:6px 0 0;padding-left:20px}
+
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:12px 16px;text-align:left;white-space:nowrap}
+th{font-size:13px;color:var(--mut)}
+tbody tr{border-top:1px solid var(--line)}
+td.name{white-space:normal;overflow-wrap:anywhere}
+tr.me{background:#EEF3FC;font-weight:600}
+.filter{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.filter select{min-height:44px;max-width:100%;padding:0 12px;border:1px solid var(--mut);border-radius:8px;background:var(--card);font:inherit}
+
+.welcome{display:grid;place-items:center;min-height:100vh;padding:16px}
+.panel{display:grid;gap:12px;width:min(100%,360px);padding:24px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.panel label{font-weight:600}
+.panel input{min-height:44px;padding:0 12px;border:1px solid var(--mut);border-radius:8px;font:inherit}
+
+.play{display:flex;flex-direction:column;height:100vh;height:100dvh}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:2px 12px;background:var(--card);border-bottom:1px solid var(--line)}
+.note{margin-left:auto;font-size:14px;color:var(--mut)}
+.play iframe{flex:1;width:100%;min-height:0;border:0;background:#fff}
