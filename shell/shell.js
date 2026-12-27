@@ -73,6 +73,8 @@
     el.append(...children.flat().filter(c => c != null && c !== false));
     return el;
   }
+  const stageOf = g => STAGES.find(s => s.id === g.stage);
+  const stageStyle = s => `--stage:${s.color};--tint:${s.tint}`;   // màu của giai đoạn, shell.css dùng lại
   const playUrl = g => '#/play/' + encodeURIComponent(g.id);
   const fmtDate = iso => new Date(iso).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' });
 
@@ -98,6 +100,7 @@
     };
     app.replaceChildren(h('main', { class: 'welcome' },
       h('form', { class: 'panel', onsubmit: submit },
+        h('img', { src: 'shell/hero.svg', alt: '' }),
         h('h1', {}, 'QC SkillLab'),
         h('p', { class: 'muted' }, 'Tiến độ được lưu theo tên trên trình duyệt này.'),
         h('label', { for: 'name' }, 'Tên người chơi'),
@@ -115,21 +118,25 @@
     return h('span', { class: 'cover', 'aria-hidden': 'true' }, img || icon());
   }
 
-  function gameCard(g) {
-    const rec = readRecord(store.player, g.id);
+  function statusChip(rec, showScore) {
     const best = bestRun(rec.runs);
-    const passed = hasPassed(rec.runs);
-    const status = passed ? '✓ Đã qua' : best ? 'Chưa qua' : rec.save != null ? 'Đang chơi dở' : 'Chưa chơi';
-    const step = STAGES.findIndex(s => s.id === g.stage);
-    return h('li', {}, h('a', { class: 'game', href: playUrl(g) },
+    const [kind, text] = hasPassed(rec.runs) ? ['passed', '✓ Đã qua'] : best ? ['failed', 'Chưa qua']
+      : rec.save != null ? ['playing', 'Đang chơi dở'] : ['new', 'Chưa chơi'];
+    return h('span', { class: 'status ' + kind }, showScore && best ? `${text} · ${best.score}/${best.maxScore}` : text);
+  }
+  const stageChip = s => h('span', { class: 'stage-chip', style: stageStyle(s) }, `${STAGES.indexOf(s) + 1}. ${s.title}`);
+
+  function gameCard(g) {
+    const stage = stageOf(g);
+    return h('li', {}, h('a', { class: 'game', href: playUrl(g), style: stageStyle(stage) },
       coverOf(g),
       h('span', { class: 'game-body' },
-        h('span', { class: 'game-stage' }, `${step + 1}. ${STAGES[step].title}`),
+        stageChip(stage),
         h('strong', {}, g.title),
         h('span', {}, g.desc),
         h('span', { class: 'game-foot' },
           h('span', { class: 'muted' }, [g.kind, g.author].filter(Boolean).join(' · ')),
-          h('span', { class: passed ? 'status passed' : 'status' }, best ? `${status} · ${best.score}/${best.maxScore}` : status)))));
+          statusChip(readRecord(store.player, g.id), true)))));
   }
 
   let stageFilter = '';   // giai đoạn đang lọc, rỗng là tất cả. Giữ nguyên khi chơi xong quay lại.
@@ -137,17 +144,19 @@
   function viewHome() {
     const passedIn = list => list.filter(g => hasPassed(readRecord(store.player, g.id).runs)).length;
     const result = h('section', { class: 'result', 'aria-live': 'polite' });
-    const step = (id, mark, title, list) => {
+    const step = (id, mark, title, list, stage) => {
       const passed = passedIn(list);
       const done = list.length > 0 && passed === list.length;
-      return h('li', {}, h('button', { type: 'button', class: done ? 'step done' : 'step', 'data-stage': id, onclick: () => { stageFilter = id; showGames(); } },
+      return h('li', {}, h('button', { type: 'button', class: 'step', style: stage && stageStyle(stage), 'data-stage': id, onclick: () => { stageFilter = id; showGames(); } },
         h('span', { class: 'mark', 'aria-hidden': 'true' }, done ? '✓' : mark),
         h('span', { class: 'step-title' }, title),
-        h('span', { class: 'muted small' }, list.length ? `Đã qua ${passed}/${list.length}` : 'Chưa có game')));
+        h('span', { class: 'small' }, list.length ? `Đã qua ${passed}/${list.length} game` : 'Chưa có game'),
+        h('span', { class: 'meter', 'aria-hidden': 'true' }, h('span', { style: `width:${list.length ? passed / list.length * 100 : 0}%` })),
+        stage && h('span', { class: 'thumbs' }, list.map(coverOf))));
     };
     const steps = h('ol', { class: 'steps', 'aria-label': 'Lọc game theo giai đoạn' },
       step('', '★', 'Tất cả', games),
-      STAGES.map((s, i) => step(s.id, String(i + 1), s.title, games.filter(g => g.stage === s.id))));
+      STAGES.map((s, i) => step(s.id, String(i + 1), s.title, games.filter(g => g.stage === s.id), s)));
 
     function showGames() {
       const stage = STAGES.find(s => s.id === stageFilter);
@@ -161,14 +170,14 @@
     }
     showGames();
     page('home',
-      h('div', {}, h('h1', {}, 'Lộ trình kiểm thử'), h('p', { class: 'muted' }, 'Chọn một giai đoạn để lọc game, hoặc chơi luôn game bất kỳ. Không có giai đoạn nào bị khóa.')),
+      h('div', { class: 'hero' },
+        h('div', { class: 'hero-text' }, h('h1', {}, 'Lộ trình kiểm thử'),
+          h('p', {}, 'Chọn một giai đoạn để lọc game, hoặc chơi luôn game bất kỳ. Không có giai đoạn nào bị khóa.')),
+        h('img', { src: 'shell/hero.svg', alt: '' })),
       problems.length > 0 && h('section', { class: 'problems', role: 'alert' },
         h('strong', {}, `${problems.length} game chưa nạp được`),
         h('ul', {}, problems.map(p => h('li', {}, h('b', {}, p.folder), ': ' + p.message)))),
       steps, result);
-    // Trên điện thoại dải giai đoạn cuộn ngang, nên đưa giai đoạn đang chọn vào tầm nhìn.
-    const current = steps.querySelector('[aria-pressed=true]').parentElement;
-    steps.scrollLeft = current.offsetLeft - steps.offsetLeft - 16;
   }
 
   const table = (heads, rows) => h('div', { class: 'scroll' }, h('table', {},
@@ -177,13 +186,14 @@
 
   function viewProgress() {
     const rows = games.map(g => {
-      const { runs, save } = readRecord(store.player, g.id);
+      const rec = readRecord(store.player, g.id);
+      const { runs } = rec;
       const best = bestRun(runs);
       const last = runs[runs.length - 1];
       return h('tr', {},
-        h('td', {}, STAGES.find(s => s.id === g.stage).title),
+        h('td', {}, stageChip(stageOf(g))),
         h('td', {}, h('a', { href: playUrl(g) }, g.title)),
-        h('td', {}, hasPassed(runs) ? 'Đã qua' : runs.length ? 'Chưa qua' : save != null ? 'Đang chơi dở' : 'Chưa chơi'),
+        h('td', {}, statusChip(rec)),
         h('td', {}, best ? `${best.score}/${best.maxScore}` : '–'),
         h('td', {}, String(runs.length)),
         h('td', {}, last ? fmtDate(last.at) : '–'));
@@ -217,7 +227,7 @@
       h('option', { value: '' }, 'Tất cả game'),
       games.map(g => h('option', { value: g.id, selected: g === picked }, g.title)));
     const rows = ranking(list).map(r => h('tr', { class: r.player === store.player && 'me' },
-      h('td', {}, String(r.rank)),
+      h('td', {}, h('span', { class: r.rank <= 3 ? `rank top${r.rank}` : 'rank' }, String(r.rank))),
       h('td', { class: 'name' }, r.player + (r.player === store.player ? ' (bạn)' : '')),
       h('td', {}, `${r.points}/${list.length * 100}`),
       h('td', {}, `${r.passed}/${list.length}`)));
@@ -268,7 +278,7 @@
       onMessage: m => { if (Object.hasOwn(handlers, m.type)) handlers[m.type](m.data); },
       timer: setTimeout(() => { note.textContent = 'Game chưa phản hồi. Kiểm tra index.html đã nạp sdk.js và gọi SkillLab.ready chưa.'; }, READY_TIMEOUT)
     };
-    app.replaceChildren(h('div', { class: 'play' },
+    app.replaceChildren(h('div', { class: 'play', style: stageStyle(stageOf(g)) },
       h('header', { class: 'bar' }, h('a', { class: 'btn quiet', href: '#/' }, '← Danh sách game'), h('strong', {}, g.title), note),
       frame));
   }
