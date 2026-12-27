@@ -16,7 +16,11 @@
 
   // Chỉ dùng trong lúc chơi, không lưu.
   let up = new Map();      // số hang -> { id, open, timer }
-  let spawnTimer = 0;
+  let plans = [];          // lịch ngoi lên của từng đợt, xem plan()
+  let clock = 0;           // thời gian đã trôi trong đợt hiện tại (mili giây)
+  let frame = 0;
+  let lastTick = 0;
+  let toastTimer = 0;
   let lastHole = -1;
 
   const level = () => DATA.levels[state.level];
@@ -72,44 +76,87 @@
     save(); render(); scrollTo(0, 0);
   }
 
-  function startWave() {
-    state.screen = 'play';
-    save(); render();
-    spawnTimer = setTimeout(spawn, 500);
-  }
+  const upTime = text => DATA.upBase + DATA.upPerWord * text.trim().split(/\s+/).length;
 
-  function clearField() {
-    clearTimeout(spawnTimer);
-    spawnTimer = 0;
-    up.forEach(m => clearTimeout(m.timer));
-    up = new Map();
+  // Lịch cố định của một đợt, để thanh thời gian biết trước độ dài và các mốc đổi đợt.
+  // Tính như thể không con nào bị đập sớm, nên không bao giờ quá maxUp con cùng lúc.
+  function plan(w, i) {
+    const slots = Array(DATA.maxUp).fill(0);
+    const starts = {};
+    const lead = i ? DATA.switchTime : 500;
+    let at = lead;
+    for (const id of w.deck) {
+      const k = slots.indexOf(Math.min(...slots));
+      starts[id] = Math.max(at, slots[k]);
+      slots[k] = starts[id] + upTime(statement(id).text) + FEEDBACK + SINK;
+      at = starts[id] + DATA.spawnGap;
+    }
+    return { lead, starts, end: Math.max(...slots) };
   }
 
   const waiting = () => {
     const shown = [...up.values()].map(m => m.id);
     return wave().deck.filter(id => !wave().results[id] && !shown.includes(id));
   };
+  const nextStart = () => Math.min(...waiting().map(id => plans[state.wave].starts[id]));
+  const waveDone = () => wave().deck.every(id => wave().results[id]);
 
-  const upTime = text => DATA.upBase + DATA.upPerWord * text.trim().split(/\s+/).length;
+  // Chạy ván từ đợt hiện tại. Đợt đang dở thì tua về lúc con chưa xong đầu tiên sắp ngoi lên.
+  function run() {
+    plans = state.waves.map(plan);
+    clock = Object.keys(wave().results).length ? Math.max(0, nextStart() - 500) : 0;
+    state.screen = 'play';
+    save(); render();
+    lastTick = performance.now();
+    frame = requestAnimationFrame(tick);
+  }
 
-  function spawn() {
-    spawnTimer = 0;
-    const [id] = waiting();
-    if (!id) { if (!up.size) endWave(); return; }
-    if (up.size >= DATA.maxUp) return;   // clearHole sẽ gọi lại khi có hang trống
+  function tick(now) {
+    const p = plans[state.wave];
+    clock += Math.min(Math.max(0, now - lastTick), 200);
+    lastTick = now;
+    // Bãi đang trống thì tua nhanh tới con tiếp theo hoặc tới cuối đợt, người chơi không phải chờ.
+    if (!up.size && clock >= p.lead) clock = Math.max(clock, waiting().length ? nextStart() - 400 : p.end);
+    const id = waiting().find(x => p.starts[x] <= clock);
+    if (id) spawn(id);
+    if (clock >= p.end && !up.size && waveDone()) {
+      if (!nextWave()) return finishRound();
+      clock = 0;
+      drawGoal();
+      showToast();
+    }
+    drawTime();
+    frame = requestAnimationFrame(tick);
+  }
+
+  function stop() {
+    cancelAnimationFrame(frame);
+    clearTimeout(toastTimer);
+    up.forEach(m => clearTimeout(m.timer));
+    up = new Map();
+  }
+
+  function nextWave() {
+    if (state.wave + 1 >= state.waves.length) return false;
+    state.wave++;
+    save();
+    return true;
+  }
+
+  function spawn(id) {
     const free = [...root.querySelectorAll('.hole')].map((_, i) => i).filter(i => !up.has(i) && i !== lastHole);
+    if (!free.length) return;            // thử lại ở nhịp sau
     const hole = free[Math.floor(Math.random() * free.length)];
     lastHole = hole;
-    const mole = { id, open: true, timer: setTimeout(() => settle(hole, false), upTime(statement(id).text)) };
-    up.set(hole, mole);
-    const el = holeEl(hole);
-    el.querySelector('.sign').textContent = statement(id).text;
-    const btn = el.querySelector('.mole');
+    const time = upTime(statement(id).text);
+    up.set(hole, { id, open: true, timer: setTimeout(() => settle(hole, false), time) });
+    const btn = holeEl(hole).querySelector('.mole');
+    btn.querySelector('.text').textContent = statement(id).text;
+    btn.style.setProperty('--time', time + 'ms');
     btn.className = 'mole';
     btn.disabled = false;
     btn.offsetWidth;                     // để transition chạy từ vị trí dưới hang
     btn.classList.add('up');
-    spawnTimer = setTimeout(spawn, DATA.spawnGap);
   }
 
   // Một con chuột xong lượt: bị đập, hoặc hết giờ và tự chui xuống.
@@ -145,17 +192,10 @@
     const btn = holeEl(hole).querySelector('.mole');
     btn.className = 'mole';
     btn.querySelectorAll('.pop').forEach(p => p.remove());
-    if (!spawnTimer) spawnTimer = setTimeout(spawn, 200);
   }
 
-  function endWave() {
-    clearField();
-    if (state.wave + 1 < state.waves.length) {
-      state.wave++;
-      state.screen = 'ready';
-      save(); render();
-      return;
-    }
+  function finishRound() {
+    stop();
     const lv = level();
     state.screen = 'result';
     state.best[lv.id] = Math.max(state.best[lv.id] || 0, state.score);
@@ -173,7 +213,6 @@
   /* ---------- Vẽ ---------- */
   const holeEl = i => root.querySelector(`[data-hole="${i}"]`);
   const requirement = () => level().requirement.map(p => `<p>${p}</p>`).join('');
-  const draftNote = () => level().draft ? '<p class="draft">Nội dung bài này là bản nháp, đang chờ duyệt.</p>' : '';
 
   const MOLE = `<svg class="face" viewBox="0 0 160 112" aria-hidden="true">
     <path class="fur" d="M14 116V74C14 32 42 6 80 6s66 26 66 68v42z"/>
@@ -191,6 +230,7 @@
   function render() {
     root.className = state.screen;
     root.innerHTML = { intro: viewIntro, ready: viewField, play: viewField, result: viewResult }[state.screen]();
+    if (state.screen === 'ready' || state.screen === 'play') drawTime();
     if (state.screen === 'ready') root.querySelector('.card .btn').focus({ preventScroll: true });
   }
 
@@ -206,11 +246,11 @@
         <section class="paper"><h2>Requirement</h2>${requirement()}</section>
         <section class="how">
           <h2>Cách chơi</h2>
-          <p>Mỗi con chuột mang một mệnh đề về requirement. Mỗi đợt chỉ đập một loại:</p>
+          <p>Mỗi con chuột mang một mệnh đề về requirement. Một ván có ${DATA.types.length} đợt, mỗi đợt chỉ đập một loại:</p>
           <dl>${DATA.types.map(t => `<dt class="tag ${t.id}">${t.name}</dt><dd>${t.desc}</dd>`).join('')}</dl>
           <p>Đập đúng loại được 1 điểm, đập nhầm bị trừ 1 điểm. Để lọt thì không bị trừ. Đạt ${need(level())}/${level().statements.length} điểm là qua bài.</p>
-          <p>Bấm vào con chuột, hoặc bấm phím số ghi ở hang. Requirement luôn nằm bên cạnh khi chơi.</p>
-          ${draftNote()}
+          <p>Hết đợt thì loại cần đập tự đổi và game chạy tiếp, nên hãy để ý các mốc trên thanh thời gian. Thanh nhỏ trên bảng của mỗi con cho biết nó còn ở lại bao lâu.</p>
+          <p>Bấm vào con chuột, hoặc bấm phím số ghi ở hang.</p>
           <button class="btn big" data-act="round">Đọc xong, bắt đầu</button>
         </section>
       </div>`;
@@ -224,35 +264,69 @@
   }
   function drawHud() { root.querySelector('.hud').innerHTML = hud(); }
 
-  function viewField() {
+  function goal() {
     const t = typeOf(wave().type);
+    return `<h1><small>Chỉ đập con</small> ${t.name}</h1><p>${t.desc}</p><div class="hud">${hud()}</div>`;
+  }
+  function drawGoal() {
+    const el = root.querySelector('.goal');
+    el.className = 'goal ' + wave().type;
+    el.innerHTML = goal();
+  }
+
+  // Thanh thời gian của ván: mỗi đợt một đoạn, dài theo thời gian của đợt. Vạch giữa hai đoạn là mốc đổi đợt.
+  // Đợt chưa tới thì để trắng, không lộ loại sắp phải đập.
+  function timeBar() {
+    return `<div class="time" role="img" aria-label="Thời gian ván đấu, ${state.waves.length} đợt">${state.waves.map((w, i) => `
+      <div class="leg" style="flex-grow:${Math.round(plans[i].end)}"><span>Đợt ${i + 1}</span><div class="rail"><div class="fill"></div></div></div>`).join('')}</div>`;
+  }
+  function drawTime() {
+    root.querySelectorAll('.leg').forEach((el, i) => {
+      const part = i < state.wave ? 1 : i > state.wave ? 0 : Math.min(1, clock / plans[i].end);
+      el.className = `leg ${i <= state.wave ? state.waves[i].type : ''} ${i === state.wave ? 'now' : ''}`;
+      el.querySelector('.fill').style.transform = `scaleX(${part})`;
+    });
+  }
+
+  function showToast() {
+    const t = typeOf(wave().type);
+    const el = root.querySelector('.toast');
+    el.className = 'toast ' + t.id;
+    el.innerHTML = `Đổi đợt! Giờ chỉ đập <strong>${t.name}</strong>`;
+    el.offsetWidth;                      // chạy lại animation cho lần đổi sau
+    el.classList.add('show');
+    live.textContent = el.textContent;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 3600);
+  }
+
+  function viewField() {
+    plans = state.waves.map(plan);
     const holes = Array.from({ length: narrow.matches ? 4 : 6 }, (_, i) => `
       <div class="hole" data-hole="${i}">
         <div class="pit"></div>
-        <div class="shaft"><button class="mole" disabled>${MOLE}<span class="sign"></span></button></div>
+        <div class="shaft"><button class="mole" disabled>${MOLE}<span class="sign"><span class="text"></span><i class="life"></i></span></button></div>
         <div class="mound"><kbd aria-hidden="true">${i + 1}</kbd></div>
         ${HAMMER}
       </div>`).join('');
     return `
       <aside class="paper"><h2>${level().title}</h2>${requirement()}</aside>
       <section class="arena">
-        <header class="goal ${t.id}">
-          <h1><small>Chỉ đập con</small> ${t.name}</h1><p>${t.desc}</p><div class="hud">${hud()}</div>
-        </header>
-        <div class="field">${holes}${state.screen === 'ready' ? readyCard(t) : ''}</div>
+        <header class="goal ${wave().type}">${goal()}</header>
+        ${timeBar()}
+        <div class="field">${holes}<div class="toast"></div>${state.screen === 'ready' ? readyCard() : ''}</div>
       </section>`;
   }
 
-  function readyCard(t) {
-    const resumed = Object.keys(wave().results).length > 0;
-    const prev = !resumed && state.waves[state.wave - 1];
-    const recap = prev ? `<p>Đợt vừa rồi: đập đúng ${count(prev, 'hit')}, đập nhầm ${count(prev, 'wrong')}, để lọt ${count(prev, 'missed')}.</p>` : '';
+  // Chỉ hiện trước đợt đầu tiên, hoặc khi vào lại ván đang dở.
+  function readyCard() {
+    const t = typeOf(wave().type);
+    const resumed = state.wave > 0 || Object.keys(wave().results).length > 0;
     return `<div class="veil"><div class="card">
-      ${recap}
-      <p>${resumed ? 'Đang chơi dở' : 'Tiếp theo'}, đợt ${state.wave + 1}/${state.waves.length}. Chỉ đập con mang thông tin</p>
+      <p>${resumed ? 'Đang chơi dở' : 'Bắt đầu'}, đợt ${state.wave + 1}/${state.waves.length}. Chỉ đập con mang thông tin</p>
       <h2 class="tag ${t.id}">${t.name}</h2>
       <p>${t.desc}</p>
-      <button class="btn big" data-act="wave">${resumed ? 'Chơi tiếp' : `Bắt đầu đợt ${state.wave + 1}`}</button>
+      <button class="btn big" data-act="run">${resumed ? 'Chơi tiếp' : 'Bắt đầu'}</button>
     </div></div>`;
   }
 
@@ -288,7 +362,6 @@
         <tbody>${state.waves.map(w => `<tr><th><span class="tag ${w.type}">${typeOf(w.type).name}</span></th>
           <td>${count(w, 'hit')}</td><td>${count(w, 'wrong')}</td><td>${count(w, 'missed')}</td></tr>`).join('')}</tbody>
       </table>
-      ${draftNote()}
       <div class="after">
         <aside class="paper"><h2>${lv.title}</h2>${requirement()}</aside>
         <div class="reviews">
@@ -319,7 +392,7 @@
     const act = btn.dataset.act;
     if (act === 'level') openLevel(Number(btn.dataset.i));
     if (act === 'round') newRound();
-    if (act === 'wave') startWave();
+    if (act === 'run') run();
   });
 
   addEventListener('keydown', ev => {
@@ -329,11 +402,11 @@
     if (digit && state.screen === 'play') { ev.preventDefault(); whack(Number(digit[1]) - 1); }
   });
 
-  // Chuyển sang tab khác thì dừng đợt, quay lại bấm Chơi tiếp.
+  // Chuyển sang tab khác thì dừng ván, quay lại bấm Chơi tiếp.
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden || !state || state.screen !== 'play') return;
-    clearField();
-    if (wave().deck.every(id => wave().results[id])) return endWave();
+    stop();
+    if (waveDone() && !nextWave()) return finishRound();
     state.screen = 'ready';
     save(); render();
   });
@@ -342,6 +415,6 @@
   SkillLab.ready(({ save: saved }) => {
     state = restore(saved);
     // Thoát đúng lúc con cuối của đợt vừa xong: chuyển tiếp như bình thường.
-    if (state.screen === 'ready' && wave().deck.every(id => wave().results[id])) endWave(); else render();
+    if (state.screen === 'ready' && waveDone() && !nextWave()) finishRound(); else render();
   });
 })();
