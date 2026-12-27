@@ -2,7 +2,7 @@
 
 Cổng chứa nhiều mini-game luyện kỹ năng kiểm thử, xếp theo lộ trình của một quy trình kiểm thử thật. Mỗi game là một trang web nhỏ nằm trọn trong thư mục riêng, nên nhiều người làm song song mà không đụng code của nhau.
 
-Đây là prototype: dữ liệu hardcode, không backend, không đăng nhập, không bước build. **Hiện chưa có game nào**, `games/` chỉ có game mẫu `_template`.
+Đây là prototype: dữ liệu hardcode, không backend, không đăng nhập, không bước build. Danh sách game hiện có nằm trong `games/registry.js`.
 
 ## Chạy thử
 
