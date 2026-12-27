@@ -28,7 +28,9 @@ h2{font-size:22px}h3{font-size:13px;color:#4C5B60}
 .tab[aria-current]{background:var(--brass);border-color:var(--brass);color:var(--ink)}
 .brief{display:grid;grid-template-columns:5fr 6fr;gap:20px;align-items:start}
 .brief .sheet{display:grid;gap:14px;padding:22px 26px}
-.brief .sheet:first-child{font-size:16px;line-height:1.7}
+.side{display:grid;gap:14px}
+.warn{padding:12px 20px;border-radius:4px;background:var(--no);color:#fff;font:400 20px/1.35 var(--show);text-align:center}
+.side .sheet{font-size:16px;line-height:1.7}
 .how dl{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:center}
 .how .tag{display:block;text-align:center}
 .how .btn{justify-self:start}
@@ -116,8 +118,10 @@ kbd{position:absolute;top:6px;right:6px;min-width:22px;padding:0 5px;border-radi
 .wire.chua-ro h2{color:#A9530A}
 .wire .from{margin-bottom:8px;padding-bottom:8px;border-bottom:2px solid var(--line);font-weight:700}
 .wire .btn{margin-top:16px}
-.wire.alarm{--c:var(--no)}.wire.done{--c:var(--ok)}
-.wire.alarm h2,.wire.done h2{font-size:34px}
+.wire.alarm{--c:var(--no)}.wire.perfect{--c:var(--ok)}.wire.unsure{--c:#D9971E}.wire.short{--c:#4C5B60}
+.wire.unsure h2{color:#8A5A06}
+.wire.end h2{font-size:32px;text-wrap:balance}
+.wire.unsure h2,.wire.perfect h2{font-size:27px;margin:8px 0}
 .seal{position:absolute;right:20px;bottom:14px;width:84px;transform:rotate(-12deg);animation:seal .3s .4s backwards ease-in}
 @keyframes unroll{from{clip-path:inset(48% 0);opacity:.4}to{clip-path:inset(-20px)}}
 @keyframes seal{from{opacity:0;transform:scale(2.2)}}
@@ -166,6 +170,7 @@ kbd{position:absolute;top:6px;right:6px;min-width:22px;padding:0 5px;border-radi
   .notice{position:fixed;top:auto;height:70vh}
   .wire{padding:18px 18px 20px}
   .wire h2{font-size:36px}
+  .wire.end h2{font-size:24px}
   .seal{width:58px;right:10px;bottom:10px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important}.boom .flash,.boom .blast{display:none}}

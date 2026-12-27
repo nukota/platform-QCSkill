@@ -165,7 +165,7 @@ const Scene = (function () {
   function count() {
     const n = [...people.values()].filter(p => p.place === 'corner' || p.place === 'raid').length;
     const el = box.querySelector('.count');
-    el.textContent = `Trong góc: ${n}/${DATA.plotters}`;
+    el.textContent = `Hang ổ tội phạm: ${n}/${DATA.plotters}`;
     el.classList.toggle('hot', n >= DATA.plotters - 1);
   }
 
