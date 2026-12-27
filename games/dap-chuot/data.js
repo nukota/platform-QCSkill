@@ -1,7 +1,7 @@
 // Nội dung các bài và các con số để chỉnh độ khó. Luật chơi nằm ở main.js. Cách thêm bài: xem README.md.
 //
-// NỘI DUNG TẠM, CHỜ DUYỆT: các mệnh đề (statements) dưới đây do AI soạn để chạy thử game,
-// chưa phải bộ mệnh đề trong de-dap-chuot.md. Khi thay bằng bộ đã duyệt thì xóa dòng draft: true của bài đó.
+// Requirement, mệnh đề và lý do lấy nguyên văn từ de-dap-chuot.md. Id m1 đến m18 là số thứ tự trong file đó.
+// File ghi trạng thái: nháp do AI soạn, CHỜ DUYỆT. Duyệt xong bài nào thì xóa dòng draft: true của bài đó.
 const DATA = {
   passRate: 0.7,
   decoys: 6,          // số con khác loại trong mỗi đợt
@@ -11,9 +11,9 @@ const DATA = {
   spawnGap: 900,      // khoảng cách giữa hai lần ngoi lên (mili giây)
 
   types: [
-    { id: 'noi-ro', name: 'Nói rõ', desc: 'Requirement viết thẳng ra điều này.' },
-    { id: 'ngam-hieu', name: 'Ngầm hiểu', desc: 'Requirement không viết ra, nhưng đọc là suy ra được chắc chắn.' },
-    { id: 'chua-ro', name: 'Chưa rõ', desc: 'Requirement chưa đủ để kết luận đúng hay sai, phải hỏi lại.' }
+    { id: 'noi-ro', name: 'Nói rõ', desc: 'Chỉ ra được câu trong requirement viết điều này.' },
+    { id: 'ngam-hieu', name: 'Ngầm hiểu', desc: 'Requirement không viết, nhưng ai đọc cũng hiểu như nhau. Làm khác đi là sai.' },
+    { id: 'chua-ro', name: 'Chưa rõ', desc: 'Requirement không viết, và có nhiều cách làm hợp lý. Phải hỏi lại BA/PO.' }
   ],
 
   levels: [
@@ -22,33 +22,29 @@ const DATA = {
       title: 'Nạp tiền điện thoại',
       draft: true,
       requirement: [
-        'Người dùng nạp tiền điện thoại trả trước bằng tiền trong ví.',
-        'Tài khoản phải được xác thực trước khi nạp tiền. Mỗi tài khoản được nạp tối đa 2.000.000đ mỗi ngày.',
-        'Mỗi giao dịch nạp tiền gồm một số điện thoại nhận có 10 chữ số và một mệnh giá từ 10.000đ đến 500.000đ. Giao dịch có ba trạng thái: Đang xử lý, Thành công, Thất bại.',
-        'Ví cho biết số dư hiện có và lưu lịch sử cộng tiền, trừ tiền.',
-        'Chỉ nạp được cho nhà mạng đang được hỗ trợ. Nhà mạng phải phản hồi trong 60 giây, nếu không hệ thống hoàn tiền vào ví.'
+        'Để người dùng nạp tiền điện thoại nhanh mà không cần ra cửa hàng, người dùng ví đã xác thực tài khoản có thể nạp tiền cho số di động của mình hoặc của người khác. Người dùng chọn nhà mạng, nhập số điện thoại và chọn mệnh giá: 10.000đ, 20.000đ, 50.000đ, 100.000đ, 200.000đ hoặc 500.000đ. Tổng tiền nạp tối đa 2.000.000đ mỗi ngày. Giao dịch chỉ được thực hiện khi số dư ví đủ để thanh toán. Sau khi nạp thành công, hệ thống trừ tiền ví và gửi thông báo cho người dùng.'
       ],
       statements: [
-        { id: 'r-xac-thuc', type: 'noi-ro', text: 'Tài khoản phải xác thực xong mới được nạp tiền.', reason: 'Requirement viết: tài khoản phải được xác thực trước khi nạp tiền.' },
-        { id: 'r-han-muc', type: 'noi-ro', text: 'Một tài khoản nạp tối đa 2.000.000đ mỗi ngày.', reason: 'Requirement ghi đúng con số này cho mỗi tài khoản.' },
-        { id: 'r-so-nhan', type: 'noi-ro', text: 'Số điện thoại nhận có 10 chữ số.', reason: 'Requirement viết: một số điện thoại nhận có 10 chữ số.' },
-        { id: 'r-menh-gia', type: 'noi-ro', text: 'Mệnh giá nhỏ nhất là 10.000đ.', reason: 'Requirement viết: mệnh giá từ 10.000đ đến 500.000đ.' },
-        { id: 'r-hoan-tien', type: 'noi-ro', text: 'Nhà mạng không phản hồi trong 60 giây thì tiền được hoàn vào ví.', reason: 'Câu cuối của requirement viết thẳng cách xử lý này.' },
-        { id: 'r-trang-thai', type: 'noi-ro', text: 'Giao dịch có trạng thái Đang xử lý.', reason: 'Đây là một trong ba trạng thái được liệt kê.' },
+        { id: 'm1', type: 'noi-ro', text: 'Có 6 mệnh giá từ 10.000đ đến 500.000đ', reason: 'Requirement liệt kê đủ 6 mệnh giá.' },
+        { id: 'm2', type: 'noi-ro', text: 'Số dư không đủ thì không nạp được', reason: '"Chỉ được thực hiện khi số dư ví đủ".' },
+        { id: 'm3', type: 'noi-ro', text: 'Người dùng nạp được tiền cho số của người khác', reason: '"Của mình hoặc của người khác".' },
+        { id: 'm4', type: 'noi-ro', text: 'Tổng tiền nạp trong một ngày không vượt quá 2.000.000đ', reason: '"Tối đa 2.000.000đ mỗi ngày".' },
+        { id: 'm5', type: 'noi-ro', text: 'Nạp thành công thì người dùng nhận được thông báo', reason: '"Gửi thông báo cho người dùng".' },
+        { id: 'm6', type: 'noi-ro', text: 'Khi nạp tiền, người dùng chọn nhà mạng, nhập số điện thoại và chọn mệnh giá', reason: 'Requirement viết đúng ba thao tác này.' },
 
-        { id: 'n-so-du', type: 'ngam-hieu', text: 'Số dư ví thấp hơn mệnh giá thì không nạp được.', reason: 'Không có câu nào viết vậy, nhưng tiền nạp lấy từ ví nên ví phải đủ tiền.' },
-        { id: 'n-9-so', type: 'ngam-hieu', text: 'Số điện thoại nhận có 9 chữ số bị từ chối.', reason: 'Requirement chỉ nói số nhận có 10 chữ số. Từ đó suy ra 9 chữ số là không hợp lệ.' },
-        { id: 'n-600k', type: 'ngam-hieu', text: 'Không tạo được giao dịch có mệnh giá 600.000đ.', reason: 'Requirement không nhắc tới 600.000đ, nhưng số này vượt mức tối đa 500.000đ.' },
-        { id: 'n-tru-tien', type: 'ngam-hieu', text: 'Nạp thành công thì số dư ví giảm.', reason: 'Requirement không viết ra, nhưng nạp bằng tiền trong ví thì số dư phải giảm.' },
-        { id: 'n-cong-don', type: 'ngam-hieu', text: 'Hệ thống phải cộng dồn số tiền mỗi tài khoản đã nạp trong ngày.', reason: 'Muốn giữ đúng hạn mức mỗi ngày thì hệ thống phải biết tổng đã nạp.' },
-        { id: 'n-lich-su', type: 'ngam-hieu', text: 'Khoản tiền được hoàn có trong lịch sử của ví.', reason: 'Hoàn tiền là một lần cộng tiền, mà ví lưu lịch sử cộng tiền.' },
+        { id: 'm7', type: 'ngam-hieu', text: 'Nạp thất bại thì không bị trừ tiền ví', reason: 'Chỉ viết trường hợp thành công thì trừ tiền.' },
+        { id: 'm8', type: 'ngam-hieu', text: 'Tiền được nạp đúng vào số đã nhập', reason: 'Không viết ra, nhưng nạp sang số khác là sai.' },
+        { id: 'm9', type: 'ngam-hieu', text: 'Một giao dịch thành công chỉ bị trừ tiền một lần', reason: 'Không viết ra, nhưng trừ hai lần là lỗi mất tiền.' },
+        { id: 'm10', type: 'ngam-hieu', text: 'Tài khoản chưa xác thực thì không nạp được tiền', reason: 'Chỉ viết người đã xác thực thì nạp được, không viết chiều ngược lại.' },
+        { id: 'm11', type: 'ngam-hieu', text: 'Số điện thoại không hợp lệ thì không nạp được', reason: 'Không có số nhận hợp lệ thì không thể nạp.' },
+        { id: 'm12', type: 'ngam-hieu', text: 'Giao dịch thất bại không tính vào hạn mức ngày', reason: 'Hạn mức tính trên tiền đã nạp, giao dịch thất bại thì chưa nạp được đồng nào.' },
 
-        { id: 'c-0-gio', type: 'chua-ro', text: 'Hạn mức mỗi ngày được tính lại vào lúc 0 giờ.', reason: 'Requirement chỉ nói "mỗi ngày". Cần hỏi: tính theo ngày lịch hay đủ 24 giờ?' },
-        { id: 'c-boi-so', type: 'chua-ro', text: 'Mệnh giá phải là bội số của 10.000đ.', reason: 'Requirement chỉ cho khoảng từ 10.000đ đến 500.000đ. Cần hỏi: 15.000đ có được không?' },
-        { id: 'c-that-bai', type: 'chua-ro', text: 'Giao dịch thất bại vẫn tính vào hạn mức mỗi ngày.', reason: 'Requirement không nói hạn mức tính những giao dịch nào. Cần hỏi lại.' },
-        { id: 'c-nguoi-khac', type: 'chua-ro', text: 'Người dùng được nạp cho số điện thoại của người khác.', reason: 'Requirement chỉ nói "số điện thoại nhận", không nói số đó phải là của ai.' },
-        { id: 'c-tre', type: 'chua-ro', text: 'Nhà mạng báo thành công sau khi ví đã được hoàn tiền thì giao dịch chuyển sang Thành công.', reason: 'Requirement không nói cách xử lý khi phản hồi đến sau 60 giây. Cần hỏi lại.' },
-        { id: 'c-huy', type: 'chua-ro', text: 'Người dùng hủy được giao dịch đang xử lý.', reason: 'Requirement không nhắc tới việc hủy giao dịch. Cần hỏi: có cho hủy không?' }
+        { id: 'm13', type: 'chua-ro', text: 'Số dư không đủ thì màn hình gợi ý nạp thêm tiền vào ví', reason: 'Không viết màn hình phản hồi thế nào khi thiếu tiền.' },
+        { id: 'm14', type: 'chua-ro', text: 'Hạn mức 2.000.000đ mỗi ngày tính theo người nạp', reason: 'Cũng có thể tính theo số được nạp.' },
+        { id: 'm15', type: 'chua-ro', text: 'Hạn mức ngày được tính lại từ 0 giờ', reason: 'Cũng có thể tính theo 24 giờ gần nhất.' },
+        { id: 'm16', type: 'chua-ro', text: 'Thông báo nạp thành công được gửi qua SMS', reason: 'Có viết gửi thông báo, không viết gửi qua đâu.' },
+        { id: 'm17', type: 'chua-ro', text: 'Thuê bao trả sau cũng nạp được tiền', reason: 'Requirement không nói tới loại thuê bao.' },
+        { id: 'm18', type: 'chua-ro', text: 'Chọn sai nhà mạng thì hệ thống tự đổi theo số điện thoại đã nhập', reason: 'Cũng có thể báo lỗi để người dùng tự chọn lại.' }
       ]
     },
     {
@@ -56,32 +52,29 @@ const DATA = {
       title: 'Thanh toán hóa đơn điện',
       draft: true,
       requirement: [
-        'Người dùng trả hóa đơn điện bằng tiền trong ví.',
-        'Hóa đơn điện được tra bằng mã khách hàng gồm đúng 13 ký tự. Mỗi hóa đơn ghi kỳ dùng điện, tổng tiền điện của kỳ đó, hạn trả và cho biết đã được trả hay chưa.',
-        'Mỗi giao dịch thanh toán ghi thời điểm người dùng xác nhận trả, phí dịch vụ 1.000đ và một mã tra cứu để đối soát. Giao dịch có ba trạng thái: Đang xử lý, Thành công, Thất bại.',
-        'Ví cho biết số dư hiện có và ngân hàng liên kết để nạp thêm tiền. Ví đang bị khóa thì không trả được hóa đơn.'
+        'Người dùng ví đã xác thực tài khoản có thể thanh toán hóa đơn điện bằng cách nhập mã khách hàng gồm 13 ký tự. Hệ thống tra cứu và hiển thị kỳ hóa đơn chưa thanh toán. Người dùng thanh toán toàn bộ số tiền của kỳ hóa đơn; giao dịch chỉ được thực hiện khi số dư ví đủ để thanh toán.'
       ],
       statements: [
-        { id: 'r-ma-kh', type: 'noi-ro', text: 'Mã khách hàng gồm đúng 13 ký tự.', reason: 'Requirement viết đúng con số này.' },
-        { id: 'r-phi', type: 'noi-ro', text: 'Mỗi giao dịch có phí dịch vụ 1.000đ.', reason: 'Requirement viết: mỗi giao dịch thanh toán ghi phí dịch vụ 1.000đ.' },
-        { id: 'r-khoa', type: 'noi-ro', text: 'Ví đang bị khóa thì không trả được hóa đơn.', reason: 'Câu cuối của requirement viết thẳng điều này.' },
-        { id: 'r-han-tra', type: 'noi-ro', text: 'Trên hóa đơn có ghi hạn trả.', reason: 'Hạn trả nằm trong danh sách thông tin của hóa đơn.' },
-        { id: 'r-ma-tra-cuu', type: 'noi-ro', text: 'Mỗi giao dịch có một mã tra cứu để đối soát.', reason: 'Requirement viết: mỗi giao dịch ghi một mã tra cứu để đối soát.' },
-        { id: 'r-thoi-diem', type: 'noi-ro', text: 'Giao dịch ghi lại thời điểm người dùng xác nhận trả.', reason: 'Requirement liệt kê thời điểm này trong thông tin của giao dịch.' },
+        { id: 'm1', type: 'noi-ro', text: 'Mã khách hàng gồm 13 ký tự', reason: 'Requirement viết đúng con số này.' },
+        { id: 'm2', type: 'noi-ro', text: 'Thanh toán toàn bộ số tiền của kỳ hóa đơn', reason: 'Requirement viết đúng câu này.' },
+        { id: 'm3', type: 'noi-ro', text: 'Số dư ví không đủ thì không thanh toán được', reason: '"Chỉ được thực hiện khi số dư ví đủ".' },
+        { id: 'm4', type: 'noi-ro', text: 'Hệ thống tra cứu và hiển thị kỳ hóa đơn chưa thanh toán', reason: 'Requirement viết đúng câu này.' },
+        { id: 'm5', type: 'noi-ro', text: 'Người dùng tìm hóa đơn điện bằng mã khách hàng', reason: '"Bằng cách nhập mã khách hàng".' },
+        { id: 'm6', type: 'noi-ro', text: 'Người dùng đã xác thực tài khoản thì được thanh toán hóa đơn điện', reason: 'Requirement mở đầu bằng điều kiện này.' },
 
-        { id: 'n-12', type: 'ngam-hieu', text: 'Nhập mã khách hàng 12 ký tự thì không tra được hóa đơn.', reason: 'Requirement chỉ nói mã gồm đúng 13 ký tự. Từ đó suy ra 12 ký tự là không hợp lệ.' },
-        { id: 'n-so-du', type: 'ngam-hieu', text: 'Số dư ví thấp hơn tổng tiền điện thì không trả được hóa đơn.', reason: 'Không có câu nào viết vậy, nhưng hóa đơn trả bằng tiền trong ví nên ví phải đủ tiền.' },
-        { id: 'n-khac-ma', type: 'ngam-hieu', text: 'Hai giao dịch khác nhau không được trùng mã tra cứu.', reason: 'Mã dùng để đối soát, nên trùng mã thì không biết là giao dịch nào.' },
-        { id: 'n-da-tra', type: 'ngam-hieu', text: 'Trả thành công thì hóa đơn chuyển sang đã được trả.', reason: 'Hóa đơn cho biết đã được trả hay chưa, nên phải đổi theo sau khi trả xong.' },
-        { id: 'n-xac-nhan', type: 'ngam-hieu', text: 'Người dùng phải có bước xác nhận khi trả hóa đơn.', reason: 'Requirement không mô tả bước này, nhưng có ghi thời điểm xác nhận thì phải có bước xác nhận.' },
-        { id: 'n-tru-tien', type: 'ngam-hieu', text: 'Trả thành công thì số dư ví giảm.', reason: 'Requirement không viết ra, nhưng trả bằng tiền trong ví thì số dư phải giảm.' },
+        { id: 'm7', type: 'ngam-hieu', text: 'Thanh toán thất bại thì không bị trừ tiền ví', reason: 'Không viết ra, nhưng trừ tiền là lỗi mất tiền.' },
+        { id: 'm8', type: 'ngam-hieu', text: 'Hóa đơn đã thanh toán thì không thanh toán lại được', reason: 'Chỉ viết hiển thị kỳ chưa thanh toán.' },
+        { id: 'm9', type: 'ngam-hieu', text: 'Hóa đơn hiển thị phải là của mã khách hàng đã nhập', reason: 'Không viết ra, nhưng hiện hóa đơn của người khác là sai.' },
+        { id: 'm10', type: 'ngam-hieu', text: 'Thanh toán thành công thì ví bị trừ tiền', reason: 'Có nhắc số dư phải đủ, nhưng không viết bước trừ tiền.' },
+        { id: 'm11', type: 'ngam-hieu', text: 'Trả xong một kỳ thì kỳ đó không còn nằm trong danh sách chưa thanh toán', reason: 'Không viết việc đổi trạng thái sau khi trả.' },
+        { id: 'm12', type: 'ngam-hieu', text: 'Mã khách hàng không tồn tại thì không thanh toán được', reason: 'Không tìm ra hóa đơn thì không có gì để trả.' },
 
-        { id: 'c-qua-han', type: 'chua-ro', text: 'Hóa đơn quá hạn vẫn trả được bằng ví.', reason: 'Requirement có hạn trả nhưng không nói quá hạn thì sao. Cần hỏi lại.' },
-        { id: 'c-hoan-phi', type: 'chua-ro', text: 'Giao dịch thất bại thì người dùng được hoàn phí dịch vụ.', reason: 'Requirement không nói phí được xử lý thế nào khi giao dịch thất bại.' },
-        { id: 'c-mot-phan', type: 'chua-ro', text: 'Người dùng được trả một phần tiền điện của kỳ.', reason: 'Requirement không nói phải trả đủ một lần hay được chia nhỏ. Cần hỏi lại.' },
-        { id: 'c-chu-cai', type: 'chua-ro', text: 'Mã khách hàng có thể chứa chữ cái.', reason: 'Requirement chỉ nói "13 ký tự". Cần hỏi: ký tự gồm những loại nào?' },
-        { id: 'c-khoa-giua', type: 'chua-ro', text: 'Ví bị khóa trong lúc giao dịch đang xử lý thì giao dịch đó vẫn được làm tiếp cho xong.', reason: 'Requirement chỉ nói ví đang khóa thì không trả được, không nói khi khóa giữa chừng.' },
-        { id: 'c-ky-cu', type: 'chua-ro', text: 'Còn nợ nhiều kỳ thì phải trả hóa đơn của kỳ cũ nhất trước.', reason: 'Requirement không nói về thứ tự trả khi có nhiều hóa đơn. Cần hỏi lại.' }
+        { id: 'm13', type: 'chua-ro', text: 'Có nhiều kỳ chưa thanh toán thì hệ thống hiển thị tất cả', reason: 'Cũng có thể chỉ hiện kỳ cũ nhất hoặc mới nhất.' },
+        { id: 'm14', type: 'chua-ro', text: 'Thanh toán thành công thì người dùng nhận được SMS', reason: 'Requirement không nhắc tới thông báo.' },
+        { id: 'm15', type: 'chua-ro', text: 'Mã khách hàng có thể chứa cả chữ và số', reason: 'Chỉ viết "13 ký tự", không viết loại ký tự.' },
+        { id: 'm16', type: 'chua-ro', text: 'Người dùng được trả kỳ mới trước khi trả kỳ cũ', reason: 'Không viết thứ tự thanh toán giữa các kỳ.' },
+        { id: 'm17', type: 'chua-ro', text: 'Hóa đơn quá hạn vẫn thanh toán được qua ví', reason: 'Requirement không nói tới hạn thanh toán.' },
+        { id: 'm18', type: 'chua-ro', text: 'Mã khách hàng được lưu lại cho lần thanh toán sau', reason: 'Requirement không nói tới việc lưu mã.' }
       ]
     }
   ]

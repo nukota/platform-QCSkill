@@ -5,7 +5,7 @@
 - **Giai đoạn kiểm thử:** Phân tích yêu cầu (`analysis`)
 - **Kỹ năng luyện:** phân biệt thông tin nói rõ, ngầm hiểu và chưa rõ trong requirement
 
-> **Nội dung tạm:** 36 mệnh đề trong `data.js` do AI soạn để chạy thử, đang chờ duyệt. Bộ chính thức nằm trong `de-dap-chuot.md`, chưa có trong repo. Bài nào còn `draft: true` thì game hiện dòng nhắc nội dung tạm.
+> **Chờ duyệt:** requirement, 36 mệnh đề và lý do trong `data.js` lấy nguyên văn từ `de-dap-chuot.md`, bản nháp do AI soạn và chưa được duyệt. Bài nào còn `draft: true` thì game hiện dòng nhắc nội dung chờ duyệt.
 
 ## Cách chơi
 
@@ -13,9 +13,9 @@ Người chơi đọc requirement bao lâu tùy thích rồi mới bắt đầu.
 
 | Loại | Nghĩa là |
 |---|---|
-| Nói rõ | Requirement viết thẳng ra điều này |
-| Ngầm hiểu | Requirement không viết ra, nhưng đọc là suy ra được chắc chắn |
-| Chưa rõ | Requirement chưa đủ để kết luận đúng hay sai, phải hỏi lại |
+| Nói rõ | Chỉ ra được câu trong requirement viết điều này |
+| Ngầm hiểu | Requirement không viết, nhưng ai đọc cũng hiểu như nhau. Làm khác đi là sai |
+| Chưa rõ | Requirement không viết, và có nhiều cách làm hợp lý. Phải hỏi lại BA/PO |
 
 - **Điều khiển:** bấm vào con chuột, hoặc bấm phím số ghi ở hang. Có 6 hang, màn hình điện thoại có 4 hang.
 - **Mỗi đợt:** 12 con, gồm 6 con đúng loại và 6 con khác loại lấy ngẫu nhiên. Tối đa 3 con cùng lúc.
@@ -44,8 +44,8 @@ Màn tổng kết liệt kê con đập nhầm và con để lọt, kèm loại 
 - `data.js`: các con số chỉnh độ khó ở đầu file, rồi tới `types` và `levels`. Thêm bài bằng cách thêm một phần tử vào `levels`:
   - `id`, `title`: mã và tên bài. Không đổi `id` sau khi đã có người chơi, vì điểm tốt nhất lưu theo `id`.
   - `draft`: `true` khi mệnh đề chưa được duyệt. Duyệt xong thì xóa dòng này.
-  - `requirement`: mỗi phần tử là một đoạn văn. Hai requirement hiện tại chép từ game Xếp hàng Mindmap.
-  - `statements`: mỗi mệnh đề có `id` không trùng trong bài, `type` là một `id` trong `types`, `text` và `reason`. Mỗi loại cần 6 mệnh đề, và mỗi mệnh đề chỉ được thuộc đúng một loại.
+  - `requirement`: mỗi phần tử là một đoạn văn.
+  - `statements`: mỗi mệnh đề có `id` không trùng trong bài, `type` là một `id` trong `types`, `text` và `reason`. Mỗi loại cần 6 mệnh đề, và mỗi mệnh đề chỉ được thuộc đúng một loại. Mọi mệnh đề đều viết thành câu khẳng định, vì câu hỏi làm lộ loại Chưa rõ.
 - `main.js`: luật chơi và vẽ màn hình. `style.css`: giao diện. `fonts.css`: font nhúng dạng base64.
 - Trạng thái lưu bằng `SkillLab.save`:
   - `level`: thứ tự bài đang mở, tính từ 0.

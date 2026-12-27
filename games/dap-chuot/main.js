@@ -173,7 +173,7 @@
   /* ---------- Vẽ ---------- */
   const holeEl = i => root.querySelector(`[data-hole="${i}"]`);
   const requirement = () => level().requirement.map(p => `<p>${p}</p>`).join('');
-  const draftNote = () => level().draft ? '<p class="draft">Mệnh đề trong bài này là nội dung tạm, đang chờ duyệt.</p>' : '';
+  const draftNote = () => level().draft ? '<p class="draft">Nội dung bài này là bản nháp, đang chờ duyệt.</p>' : '';
 
   const MOLE = `<svg class="face" viewBox="0 0 160 112" aria-hidden="true">
     <path class="fur" d="M14 116V74C14 32 42 6 80 6s66 26 66 68v42z"/>
