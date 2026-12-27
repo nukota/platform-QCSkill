@@ -35,6 +35,7 @@
 
   /* ---------- Nạp thông tin game ---------- */
   const STAGES = window.STAGES;
+  const COVERS = window.COVERS || [];
   const games = [];       // game hợp lệ, theo thứ tự giai đoạn rồi tới thứ tự trong registry
   const problems = [];    // { folder, message }
 
@@ -105,35 +106,69 @@
     input.focus();
   }
 
+  // Hình minh họa: ưu tiên cover của game, rồi tới hình cổng vẽ sẵn, cuối cùng là icon trên nền màu.
+  function coverOf(g) {
+    const src = g.cover ? `games/${encodeURIComponent(g.id)}/${g.cover}`
+      : COVERS.includes(g.id) ? `shell/covers/${encodeURIComponent(g.id)}.svg` : null;
+    const icon = () => h('span', { class: 'icon' }, g.icon || '🎮');
+    const img = src && h('img', { src, alt: '', onerror: () => img.replaceWith(icon()) });
+    return h('span', { class: 'cover', 'aria-hidden': 'true' }, img || icon());
+  }
+
   function gameCard(g) {
     const rec = readRecord(store.player, g.id);
     const best = bestRun(rec.runs);
-    const status = best ? `Tốt nhất ${best.score}/${best.maxScore}` : rec.save != null ? 'Đang chơi dở' : 'Chưa chơi';
-    return h('a', { class: 'game', href: playUrl(g) },
-      h('span', { class: 'icon', 'aria-hidden': 'true' }, g.icon || '🎮'),
-      h('strong', {}, g.title),
-      h('span', {}, g.desc),
-      h('span', { class: 'muted small' }, [g.kind, g.author, status].filter(Boolean).join(' · ')));
+    const passed = hasPassed(rec.runs);
+    const status = passed ? '✓ Đã qua' : best ? 'Chưa qua' : rec.save != null ? 'Đang chơi dở' : 'Chưa chơi';
+    const step = STAGES.findIndex(s => s.id === g.stage);
+    return h('li', {}, h('a', { class: 'game', href: playUrl(g) },
+      coverOf(g),
+      h('span', { class: 'game-body' },
+        h('span', { class: 'game-stage' }, `${step + 1}. ${STAGES[step].title}`),
+        h('strong', {}, g.title),
+        h('span', {}, g.desc),
+        h('span', { class: 'game-foot' },
+          h('span', { class: 'muted' }, [g.kind, g.author].filter(Boolean).join(' · ')),
+          h('span', { class: passed ? 'status passed' : 'status' }, best ? `${status} · ${best.score}/${best.maxScore}` : status)))));
   }
 
+  let stageFilter = '';   // giai đoạn đang lọc, rỗng là tất cả. Giữ nguyên khi chơi xong quay lại.
+
   function viewHome() {
-    const stages = STAGES.map(stage => {
-      const list = games.filter(g => g.stage === stage.id);
-      const passed = list.filter(g => hasPassed(readRecord(store.player, g.id).runs)).length;
+    const passedIn = list => list.filter(g => hasPassed(readRecord(store.player, g.id).runs)).length;
+    const result = h('section', { class: 'result', 'aria-live': 'polite' });
+    const step = (id, mark, title, list) => {
+      const passed = passedIn(list);
       const done = list.length > 0 && passed === list.length;
-      return h('li', { class: done ? 'stage done' : 'stage' },
-        h('div', { class: 'stage-head' },
-          h('h2', {}, stage.title),
-          h('span', { class: 'muted small' }, list.length ? `Đã qua ${passed}/${list.length} game` : 'Chưa có game')),
-        h('p', { class: 'muted' }, stage.desc),
-        list.length > 0 && h('div', { class: 'games' }, list.map(gameCard)));
-    });
+      return h('li', {}, h('button', { type: 'button', class: done ? 'step done' : 'step', 'data-stage': id, onclick: () => { stageFilter = id; showGames(); } },
+        h('span', { class: 'mark', 'aria-hidden': 'true' }, done ? '✓' : mark),
+        h('span', { class: 'step-title' }, title),
+        h('span', { class: 'muted small' }, list.length ? `Đã qua ${passed}/${list.length}` : 'Chưa có game')));
+    };
+    const steps = h('ol', { class: 'steps', 'aria-label': 'Lọc game theo giai đoạn' },
+      step('', '★', 'Tất cả', games),
+      STAGES.map((s, i) => step(s.id, String(i + 1), s.title, games.filter(g => g.stage === s.id))));
+
+    function showGames() {
+      const stage = STAGES.find(s => s.id === stageFilter);
+      const list = stage ? games.filter(g => g.stage === stage.id) : games;
+      steps.querySelectorAll('.step').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.stage === stageFilter)));
+      result.replaceChildren(
+        h('div', {}, h('h2', {}, stage ? stage.title : 'Tất cả game'),
+          h('p', { class: 'muted' }, stage ? stage.desc : `${games.length} game, xếp theo thứ tự các giai đoạn.`)),
+        list.length ? h('ul', { class: 'games' }, list.map(gameCard))
+          : h('div', { class: 'empty' }, h('strong', {}, stage ? 'Giai đoạn này chưa có game' : 'Chưa có mini-game nào')));
+    }
+    showGames();
     page('home',
-      h('div', {}, h('h1', {}, 'Lộ trình kiểm thử'), h('p', { class: 'muted' }, 'Mini-game xếp theo các bước của một quy trình kiểm thử. Bạn có thể chơi từ bước nào cũng được.')),
+      h('div', {}, h('h1', {}, 'Lộ trình kiểm thử'), h('p', { class: 'muted' }, 'Chọn một giai đoạn để lọc game, hoặc chơi luôn game bất kỳ. Không có giai đoạn nào bị khóa.')),
       problems.length > 0 && h('section', { class: 'problems', role: 'alert' },
         h('strong', {}, `${problems.length} game chưa nạp được`),
         h('ul', {}, problems.map(p => h('li', {}, h('b', {}, p.folder), ': ' + p.message)))),
-      h('ol', { class: 'roadmap' }, stages));
+      steps, result);
+    // Trên điện thoại dải giai đoạn cuộn ngang, nên đưa giai đoạn đang chọn vào tầm nhìn.
+    const current = steps.querySelector('[aria-pressed=true]').parentElement;
+    steps.scrollLeft = current.offsetLeft - steps.offsetLeft - 16;
   }
 
   const table = (heads, rows) => h('div', { class: 'scroll' }, h('table', {},

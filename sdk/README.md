@@ -23,7 +23,8 @@ File này chạy ở trang cổng, không chạy trong game. Chỉ gọi `regist
 | `desc` | Có | Một câu nói người chơi phải làm gì |
 | `stage` | Có | Giai đoạn trong lộ trình, là một `id` trong `shell/stages.js`, ví dụ `'design'` |
 | `kind` | Không | Thể loại, ví dụ `'Platformer'` |
-| `icon` | Không | Một emoji |
+| `cover` | Không | Hình minh họa trên thẻ game ở trang Lộ trình, là đường dẫn tính từ thư mục game, ví dụ `'assets/cover.svg'`. Nên dùng tỉ lệ 8:5, từ 640×400, không chứa chữ quan trọng |
+| `icon` | Không | Một emoji, hiện thay hình minh họa khi game chưa có hình hoặc hình bị lỗi |
 | `author` | Không | Người làm |
 
 ## Lệnh SDK
