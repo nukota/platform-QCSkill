@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+<rect width="320" height="200" fill="#C9E2FF"/>
+<path d="M0 176h320v24H0z" fill="#9CC4F2"/>
+<g stroke="#1B2550" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<rect x="14" y="12" width="66" height="26" rx="6" fill="#FFE27A"/><rect x="94" y="12" width="66" height="26" rx="6" fill="#FFE27A"/><rect x="240" y="12" width="66" height="26" rx="6" fill="#FFE27A"/>
+<path d="M-6 40h332v18H-6z" fill="#FF8A3D"/>
+<g fill="#fff" stroke-width="3"><circle cx="24" cy="49" r="5"/><circle cx="72" cy="49" r="5"/><circle cx="120" cy="49" r="5"/><circle cx="168" cy="49" r="5"/><circle cx="216" cy="49" r="5"/><circle cx="264" cy="49" r="5"/><circle cx="308" cy="49" r="5"/></g>
+<path d="M160 58v12" fill="none"/>
+<path d="M136 92q-22 2-18 28M184 92q22 2 18 28" fill="none" stroke-width="13"/><path d="M136 92q-22 2-18 28M184 92q22 2 18 28" fill="none" stroke="#fff" stroke-width="6"/>
+<rect x="130" y="68" width="60" height="46" rx="16" fill="#FF6F91"/><rect x="139" y="77" width="42" height="26" rx="10" fill="#1B2550"/>
+<rect x="112" y="114" width="96" height="24" rx="6" fill="#FFE27A"/>
+<path d="M22 128h70v56H22z" fill="#E2AD70"/><path d="M22 128l-12-13M92 128l12-13" fill="none" stroke-width="5"/>
+<path d="M125 154h70v30h-70z" fill="#E2AD70"/><path d="M125 154l-12-10M195 154l12-10" fill="none" stroke-width="5"/>
+<path d="M228 128h70v56h-70z" fill="#E2AD70"/><path d="M228 128l-12-13M298 128l12-13" fill="none" stroke-width="5"/>
+<rect x="32" y="110" width="50" height="18" rx="4" fill="#FFE27A"/><rect x="238" y="110" width="50" height="18" rx="4" fill="#FFE27A"/><rect x="242" y="92" width="50" height="18" rx="4" fill="#FFE27A"/>
+<rect x="34" y="148" width="46" height="20" rx="4" fill="#D0315B"/><rect x="137" y="161" width="46" height="16" rx="4" fill="#2459C4"/><rect x="240" y="148" width="46" height="20" rx="4" fill="#6B3FA8"/>
+</g>
+<g stroke="#1B2550" stroke-width="4" stroke-linecap="round"><path d="M28 25h36M108 25h30M254 25h38M128 126h62M42 119h28M248 119h28M252 101h26"/></g>
+<circle cx="151" cy="88" r="4" fill="#8DF5DC"/><circle cx="169" cy="88" r="4" fill="#8DF5DC"/><path d="M154 95q6 5 12 0" fill="none" stroke="#8DF5DC" stroke-width="3" stroke-linecap="round"/>
+</svg>

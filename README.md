@@ -16,7 +16,9 @@ Nếu game dùng `import` hoặc `fetch` file trong máy, trình duyệt sẽ ch
 skilllab/
 ├── index.html          Trang cổng
 ├── shell/              Code của cổng: lộ trình, khung chơi, tiến độ, leaderboard
-│   └── stages.js       Các giai đoạn trong lộ trình
+│   ├── stages.js       Các giai đoạn trong lộ trình
+│   ├── covers.js       Danh sách hình minh họa cổng vẽ sẵn
+│   └── covers/         Các hình đó, mỗi game một file SVG
 ├── sdk/
 │   ├── sdk.js          Cầu nối giữa game và cổng
 │   └── README.md       Quy ước giữa game và cổng
@@ -34,6 +36,8 @@ Cổng mở game trong `iframe`. CSS, biến và vòng lặp của game không �
 ## Lộ trình
 
 Trang chủ xếp game theo 7 giai đoạn, khai báo trong `shell/stages.js`. Người chơi được chơi từ giai đoạn nào cũng được, không bị khóa.
+
+Game hiện thành lưới 1 đến 4 cột tùy độ rộng màn hình, mỗi game một thẻ có hình minh họa. Dải giai đoạn phía trên dùng để lọc. Hình lấy từ trường `cover` trong `game.js`, nếu không có thì lấy hình cổng vẽ sẵn trong `shell/covers/`, nếu vẫn không có thì hiện `icon`.
 
 | Thứ tự | `stage` | Giai đoạn |
 |---|---|---|
@@ -55,7 +59,7 @@ Trang chủ xếp game theo 7 giai đoạn, khai báo trong `shell/stages.js`. N
 
 1. Copy `games/_template/` thành `games/<ten-game>/`. Tên thư mục viết thường, không dấu, nối bằng gạch ngang, ví dụ `keo-tha-bug`.
 2. Điền `README.md` trong thư mục đó: cách chơi, cách tính điểm, các màn.
-3. Sửa `game.js`: đặt `id` trùng tên thư mục, điền `title`, `desc` và chọn `stage` theo bảng trên.
+3. Sửa `game.js`: đặt `id` trùng tên thư mục, điền `title`, `desc` và chọn `stage` theo bảng trên. Nên thêm hình minh họa bằng trường `cover`.
 4. Thêm `'<ten-game>',` vào `games/registry.js`.
 5. Viết game trong thư mục của mình. Dùng công nghệ nào cũng được, miễn theo [quy ước với cổng](sdk/README.md).
 
