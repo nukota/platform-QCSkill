@@ -17,6 +17,8 @@ skilllab/
 ├── index.html          Trang cổng
 ├── shell/              Code của cổng: lộ trình, khung chơi, tiến độ, leaderboard
 │   ├── stages.js       Các giai đoạn trong lộ trình
+│   ├── fonts.css       Font chữ Dela Gothic One và Lexend, nhúng sẵn
+│   ├── hero.svg        Hình ở đầu trang chủ và màn hình nhập tên
 │   ├── covers.js       Danh sách hình minh họa cổng vẽ sẵn
 │   └── covers/         Các hình đó, mỗi game một file SVG
 ├── sdk/
@@ -35,19 +37,16 @@ Cổng mở game trong `iframe`. CSS, biến và vòng lặp của game không �
 
 ## Lộ trình
 
-Trang chủ xếp game theo 7 giai đoạn, khai báo trong `shell/stages.js`. Người chơi được chơi từ giai đoạn nào cũng được, không bị khóa.
+Trang chủ xếp game theo 2 giai đoạn đang có game, khai báo trong `shell/stages.js`. Người chơi được chơi từ giai đoạn nào cũng được, không bị khóa.
 
-Game hiện thành lưới 1 đến 4 cột tùy độ rộng màn hình, mỗi game một thẻ có hình minh họa. Dải giai đoạn phía trên dùng để lọc. Hình lấy từ trường `cover` trong `game.js`, nếu không có thì lấy hình cổng vẽ sẵn trong `shell/covers/`, nếu vẫn không có thì hiện `icon`.
+Game hiện thành lưới 1 đến 4 cột tùy độ rộng màn hình, mỗi game một thẻ có hình minh họa. Các thẻ giai đoạn phía trên dùng để lọc. Hình lấy từ trường `cover` trong `game.js`, nếu không có thì lấy hình cổng vẽ sẵn trong `shell/covers/`, nếu vẫn không có thì hiện `icon`.
 
 | Thứ tự | `stage` | Giai đoạn |
 |---|---|---|
 | 1 | `analysis` | Phân tích yêu cầu |
-| 2 | `planning` | Lập kế hoạch kiểm thử |
-| 3 | `design` | Thiết kế kiểm thử |
-| 4 | `setup` | Chuẩn bị môi trường và dữ liệu |
-| 5 | `execution` | Thực thi kiểm thử |
-| 6 | `bug-report` | Báo lỗi và kiểm tra lại |
-| 7 | `closure` | Hồi quy và tổng kết |
+| 2 | `design` | Thiết kế kiểm thử |
+
+Mỗi giai đoạn có màu riêng (`color` và `tint` trong `shell/stages.js`), dùng chung cho thẻ game, trang Tiến độ và thanh trên cùng khi chơi. Có game cho bước khác của quy trình, ví dụ thực thi hay báo lỗi, thì thêm một dòng vào file đó.
 
 ## Leaderboard
 
