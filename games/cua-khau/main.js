@@ -128,7 +128,7 @@
       const line = n >= DATA.plotters ? DATA.schemes.at(-1) : DATA.schemes[(n - 1) % (DATA.schemes.length - 1)];
       Scene.gate();
       Scene.move(id, 'corner', n - 1, 1200);
-      wait(1100, () => { Scene.say(id, line, 3200, true); live.textContent = `Người vừa qua cổng đứng vào góc và nói: ${line}`; });
+      wait(1100, () => { Scene.say(id, line, 3200, true); live.textContent = `Người vừa qua cổng vào hang ổ tội phạm và nói: ${line}`; });
     } else {
       Scene.move(id, 'back', 0, 2600);
     }
@@ -180,13 +180,16 @@
     return `
       <header class="hello"><h1>Kiểm soát cửa khẩu</h1><nav class="tabs" aria-label="Chọn bài">${tabs}</nav></header>
       <div class="brief">
-        <section class="sheet"><h2>Requirement</h2>${requirement()}</section>
+        <div class="side">
+          <section class="sheet"><h2>Requirement</h2>${requirement()}</section>
+          <p class="warn">Đừng để khủng bố lọt vào thành phố!</p>
+        </div>
         <section class="sheet how">
           <h2>Nhiệm vụ của sĩ quan</h2>
           <p>Mỗi người tị nạn trong hàng mang một mệnh đề về requirement. Loại thông tin của mệnh đề chính là quốc tịch của họ:</p>
           <dl>${DATA.types.map(t => `<dt><span class="tag ${t.id}">${t.name}</span></dt><dd>${t.desc}</dd>`).join('')}</dl>
           <p>Hồ sơ không ghi quốc tịch, bạn phải tự suy ra. Duyệt người đúng quốc tịch đang được cho phép, từ chối những người còn lại. Cứ ${DATA.perOrder} người thì có chỉ định mới.</p>
-          <p>Người bị duyệt nhầm là khủng bố trà trộn. Đủ ${DATA.plotters} người trong góc thì thành phố bị đánh bom và ván kết thúc.</p>
+          <p>Người bị duyệt nhầm là khủng bố trà trộn. Đủ ${DATA.plotters} người trong hang ổ tội phạm thì thành phố bị đánh bom và ván kết thúc.</p>
           <p>Mỗi quyết định đúng được 1 điểm. Đạt ${need(level())}/${level().statements.length} điểm là qua bài. Không giới hạn thời gian.</p>
           <button class="btn" data-act="round">Bắt đầu ca trực</button>
         </section>
@@ -249,7 +252,6 @@
       <p class="from">${fresh ? 'Công điện khẩn' : 'Chỉ định đang có hiệu lực'} · Ban Quản lý Cửa khẩu</p>
       <p>Người số ${from + 1} đến ${from + DATA.perOrder}: chỉ cho phép nhập cảnh quốc tịch</p>
       <h2 id="wire">${t.name}</h2>
-      <p>${t.desc}</p>
       <button class="btn" data-act="ack">Rõ, thi hành</button>${SEAL}</div>`);
     live.textContent = `Chỉ định mới: chỉ cho phép quốc tịch ${t.name}.`;
   }
@@ -262,11 +264,18 @@
   }
 
   function showEnd() {
-    const boom = bombed();
-    notice(`<div class="wire ${boom ? 'alarm' : 'done'}" role="dialog" aria-modal="true" aria-labelledby="wire">
-      <p class="from">${boom ? 'Báo động đỏ' : 'Hết ca trực'} · Ban Quản lý Cửa khẩu</p>
-      <h2 id="wire">${boom ? 'Thành phố bị đánh bom' : 'Đã xét hết hàng chờ'}</h2>
-      <p>${boom ? `${DATA.plotters} người bạn duyệt nhầm đã ra tay. Ca trực dừng ở hồ sơ số ${index()}.` : `Bạn đã xét xong ${state.queue.length} hồ sơ và thành phố vẫn an toàn.`}</p>
+    const all = state.queue.length;
+    const [look, from, title, text] = bombed()
+      ? ['alarm', 'Báo động đỏ', 'Thành phố bị đánh bom', `${DATA.plotters} người bạn duyệt nhầm đã ra tay. Ca trực dừng ở hồ sơ số ${index()}.`]
+      : score() === all
+        ? ['perfect', 'Ca trực hoàn hảo', 'Thành phố hoàn toàn an toàn và dân tị nạn thiện lành có mái ấm mới', `Bạn xét đúng cả ${all} hồ sơ.`]
+        : won()
+          ? ['unsure', 'Hết ca trực', 'Thành phố hiện an toàn nhưng chúng ta không chắc chắn về tương lai.', `Bạn xét đúng ${score()}/${all} hồ sơ, đủ điểm qua bài.`]
+          : ['short', 'Hết ca trực', 'Đã xét hết hàng chờ', `Bạn xét đúng ${score()}/${all} hồ sơ, chưa đủ điểm qua bài.`];
+    notice(`<div class="wire end ${look}" role="dialog" aria-modal="true" aria-labelledby="wire">
+      <p class="from">${from} · Ban Quản lý Cửa khẩu</p>
+      <h2 id="wire">${title}</h2>
+      <p>${text}</p>
       <button class="btn" data-act="result">Xem tổng kết</button></div>`);
   }
 
