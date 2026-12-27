@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 400">
+<rect width="640" height="400" fill="#CFEAEA"/>
+<path d="M0 0h640v62H0z" fill="#0F7B80"/>
+<g fill="#fff"><path d="M80 0h80v62H80zM240 0h80v62h-80zM400 0h80v62h-80zM560 0h80v62h-80z"/><circle cx="120" cy="62" r="40"/><circle cx="280" cy="62" r="40"/><circle cx="440" cy="62" r="40"/><circle cx="600" cy="62" r="40"/></g>
+<g fill="#0F7B80"><circle cx="40" cy="62" r="40"/><circle cx="200" cy="62" r="40"/><circle cx="360" cy="62" r="40"/><circle cx="520" cy="62" r="40"/></g>
+<g transform="translate(34 104) scale(1.75)"><path d="M18 120q0-34 42-34t42 34z" fill="#7B4FA3"/><path d="M36 120V98q24 12 48 0v22z" fill="#EADFF5"/><circle cx="60" cy="58" r="27" fill="#F0C39B"/><path d="M4 48Q60-14 116 48q-56-14-112 0z" fill="#E9CF8C"/><path d="M4 48Q60-14 116 48" fill="none" stroke="#B99A52" stroke-width="2"/><path d="M46 58q5-6 10 0M64 58q5-6 10 0" stroke="#3A2418" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M50 69q10 10 20 0z" fill="#8C2F2F"/></g>
+<g><rect x="282" y="130" width="318" height="122" rx="18" fill="#fff"/><path d="M290 214l-36 26 52-6z" fill="#fff"/>
+<rect x="304" y="152" width="82" height="30" rx="9" fill="#FFCB57"/><rect x="398" y="152" width="70" height="30" rx="9" fill="#D5DCE6"/><rect x="480" y="152" width="98" height="30" rx="9" fill="#5FE3A1"/>
+<rect x="304" y="198" width="60" height="30" rx="9" fill="#D5DCE6"/><rect x="376" y="198" width="118" height="30" rx="9" fill="#8FB0FF"/><rect x="506" y="198" width="72" height="30" rx="9" fill="#D5DCE6"/>
+<path d="M390 167h86M296 213h76M498 213h88" stroke="#FF5C78" stroke-width="7" stroke-linecap="round"/></g>
+<path d="M0 306h640v94H0z" fill="#F4FBFF"/><path d="M0 382h640v18H0z" fill="#B9DCE6"/>
+<defs><g id="f"><path d="M88 32 114 12q-5 20 0 40z"/><path d="M52 12q12-14 26-4l-6 10z" opacity=".75"/><ellipse cx="52" cy="33" rx="45" ry="22"/><path d="M12 42q38 20 76-3-6 16-36 16-27 0-40-13z" fill="#fff" opacity=".35"/><path d="M34 16q9 17 0 34" stroke="#000" stroke-opacity=".2" stroke-width="3" fill="none"/><circle cx="22" cy="27" r="6" fill="#fff"/><circle cx="21" cy="27" r="3" fill="#152"/></g></defs>
+<use xlink:href="#f" href="#f" transform="translate(24 296) scale(1.55)" fill="#F28C5B"/><use xlink:href="#f" href="#f" transform="translate(226 296) scale(1.55)" fill="#4FA3C7"/><use xlink:href="#f" href="#f" transform="translate(430 296) scale(1.55)" fill="#F5B21E"/>
+</svg>

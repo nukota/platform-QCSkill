@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chợ cá scenario</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div><h1>Chợ cá scenario</h1><p>Gạch bớt từ cho rẻ, nhưng câu còn lại vẫn phải là một test scenario.</p></div><button class="b2" id="hd">Hướng dẫn</button></header>
+<dialog id="hdg" aria-label="Hướng dẫn"><h2>Đi chợ thế nào?</h2>
+<ol><li><b>Mỗi con cá là một câu scenario, và có giá riêng.</b><p>Câu có bao nhiêu từ thì giá bấy nhiêu ngàn. Câu 9 từ là 9.000đ. Bấm vào từ nào là gạch từ đó, giá giảm một ngàn. Bấm lại để lấy về.</p><div class="vd"><s>Khách</s> <span class="a">chuyển tiền</span> <s>sẽ bị</s> <span class="r">thất bại</span> <span class="k">khi</span> <s>khách</s> <span class="c">nhập sai mã PIN</span><small>Câu 9 từ, gạch 3 từ: 9.000đ còn 6.000đ</small></div></li>
+<li><b>Gạch xong phải còn đủ khung.</b><p><span class="a">Làm gì</span> + <span class="r">Kết quả</span> + <span class="k">khi</span> + <span class="c">Điều kiện</span></p><p>Gạch luôn chữ “sai”, bà sẽ hỏi: “Nhập mã PIN mà cũng thất bại hả?”. Mỗi lần như vậy bà tăng 2.000đ, ba lần là mất con cá.</p></li>
+<li><b>Có lúc bà rủ cược.</b><p>Câu của bạn còn bớt được nữa không? Đoán trúng được thưởng, đoán trật mất tiền. Không chắc thì cứ mua luôn, không mất gì.</p></li>
+<li><b>Mua đủ 6 con, để dành tiền cho cá hiếm.</b><p>Dư đủ tiền thì bà mới đem cá hiếm ra. Đó là câu khó nhất, và chơi an toàn quá thường không đủ tiền.</p></li></ol>
+<button class="b1" id="hdx">Vào chợ</button></dialog><main id="cho"></main>
+<!-- Thứ tự: SDK, dữ liệu, rồi tới code game -->
+<script src="../../sdk/sdk.js"></script>
+<script src="data.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
