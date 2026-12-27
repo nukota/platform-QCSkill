@@ -9,4 +9,5 @@ window.GAMES = [
   'cua-khau',
   'dem-truc',
   'scenario-inspector',
+  'cho-ca',
 ];
