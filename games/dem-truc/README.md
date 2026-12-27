@@ -11,6 +11,7 @@
 
 Requirement được chia thành 4 nhánh của một mindmap. Ở mỗi nhánh, người chơi ghép các mảnh **làm gì, kết quả, cái gì, thế nào, so với gì** thành scenario và ghi vào sổ, tối đa 5 câu. Sau đó bấm **Phát hành, đi ngủ**.
 
+- Lần phát hành đầu tiên của mỗi nhánh được tính điểm, hiện ngay cho người chơi và chốt luôn. Sau đó sửa sổ và phát hành lại bao nhiêu lần cũng được, nhưng điểm không đổi.
 - Tình huống chính bị bỏ sót thì khách hàng nhắn tin trong đêm. Câu sai kết quả hoặc mơ hồ thì dev nhắn tin. Mỗi đêm chỉ đọc được 2 tin.
 - Lần đầu người nhắn chỉ than chung chung, lần sau mới nói rõ.
 - Không có tin nhắn nào thì nhánh đó xong. Từ lần phát hành thứ hai có thể bấm **Chịu thua, xem đáp án**.
@@ -22,7 +23,7 @@ Chơi bằng chuột, cảm ứng, hoặc phím `Tab` và `Enter`.
 
 - **Qua khi:** đạt từ 70% số điểm (`TI_LE_QUA`).
 - **Thua khi:** không có.
-- **Điểm:** `score` là số tình huống chính bắt được ngay lần phát hành đầu tiên của mỗi nhánh, `maxScore` là tổng số tình huống chính (hiện là 8). Điểm gửi về cổng khi mở màn tổng kết.
+- **Điểm:** `score` là số tình huống chính bắt được ngay lần phát hành đầu tiên của mỗi nhánh, `maxScore` là tổng số tình huống chính (hiện là 8). Điểm gửi về cổng đúng một lần, ngay khi cả 4 nhánh đều đã phát hành lần đầu. **Trực lại từ đầu** chỉ để luyện thêm: điểm đã chốt giữ nguyên và không gửi lại.
 
 ## Các màn
 
@@ -37,10 +38,11 @@ Chơi bằng chuột, cảm ứng, hoặc phím `Tab` và `Enter`.
   - `DE.dem`: các nhánh. `the` là thẻ trên mindmap, `ref` phải có nguyên văn trong `req`. `tinh` là các tình huống: `chinh: 1` là tình huống chính, `r` là kết quả đúng (`ok`, `no`, hoặc `null` nếu requirement chưa nói), `mo` và `goi` là lời than lần đầu và lần sau, `gy` là gợi ý, `dat` là số liệu cho câu cuối.
   - `MANH`: kho mảnh ghép.
 - `main.js`: luật chơi, giao diện và phần nối với cổng ở cuối file. Hàm `xet` đổi câu ghép thành mã tình huống và đang viết riêng cho bài Nạp tiền, nên thêm bài mới phải sửa cả hàm này.
-- `style.css`: giao diện. `fonts.css`: font nhúng dạng base64.
+- `style.css`: giao diện, theme sáng. `fonts.css`: font nhúng dạng base64.
 - Trạng thái lưu bằng `SkillLab.save`:
   - `d`: nhánh đang mở. `pha`: `ngay`, `viet` (câu cuối) hoặc `het` (tổng kết).
   - `luu`: sổ và số lần phát hành của từng nhánh.
   - `ketqua`: kết quả các nhánh đã xong. `bao`, `tinCu`: tin nhắn của đêm trước. `goiY`: số gợi ý đã dùng.
+  - `diem`: điểm đã chốt của từng nhánh (`dung`, `tong`), không bị xóa khi trực lại từ đầu. `daGui`: đã gửi điểm về cổng chưa.
   - Thoát giữa đêm thì lần phát hành đó vẫn được tính.
 - Thư viện ngoài: không. Font: Be Vietnam Pro (SIL OFL 1.1).
