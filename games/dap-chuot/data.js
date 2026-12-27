@@ -1,14 +1,14 @@
 // Nội dung các bài và các con số để chỉnh độ khó. Luật chơi nằm ở main.js. Cách thêm bài: xem README.md.
 //
 // Requirement, mệnh đề và lý do lấy nguyên văn từ de-dap-chuot.md. Id m1 đến m18 là số thứ tự trong file đó.
-// File ghi trạng thái: nháp do AI soạn, CHỜ DUYỆT. Duyệt xong bài nào thì xóa dòng draft: true của bài đó.
 const DATA = {
   passRate: 0.7,
   decoys: 6,          // số con khác loại trong mỗi đợt
   maxUp: 3,           // số con ngoi lên cùng lúc, tối đa
-  upBase: 3000,       // thời gian ngoi lên = upBase + upPerWord * số từ (mili giây)
-  upPerWord: 400,
-  spawnGap: 900,      // khoảng cách giữa hai lần ngoi lên (mili giây)
+  upBase: 3600,       // thời gian ngoi lên = upBase + upPerWord * số từ (mili giây)
+  upPerWord: 480,
+  spawnGap: 2600,     // khoảng cách tối thiểu giữa hai lần ngoi lên (mili giây)
+  switchTime: 2400,   // bãi trống lúc vừa đổi đợt, để kịp đọc loại mới (mili giây)
 
   types: [
     { id: 'noi-ro', name: 'Nói rõ', desc: 'Chỉ ra được câu trong requirement viết điều này.' },
@@ -20,7 +20,6 @@ const DATA = {
     {
       id: 'nap-tien',
       title: 'Nạp tiền điện thoại',
-      draft: true,
       requirement: [
         'Để người dùng nạp tiền điện thoại nhanh mà không cần ra cửa hàng, người dùng ví đã xác thực tài khoản có thể nạp tiền cho số di động của mình hoặc của người khác. Người dùng chọn nhà mạng, nhập số điện thoại và chọn mệnh giá: 10.000đ, 20.000đ, 50.000đ, 100.000đ, 200.000đ hoặc 500.000đ. Tổng tiền nạp tối đa 2.000.000đ mỗi ngày. Giao dịch chỉ được thực hiện khi số dư ví đủ để thanh toán. Sau khi nạp thành công, hệ thống trừ tiền ví và gửi thông báo cho người dùng.'
       ],
@@ -50,7 +49,6 @@ const DATA = {
     {
       id: 'hoa-don-dien',
       title: 'Thanh toán hóa đơn điện',
-      draft: true,
       requirement: [
         'Người dùng ví đã xác thực tài khoản có thể thanh toán hóa đơn điện bằng cách nhập mã khách hàng gồm 13 ký tự. Hệ thống tra cứu và hiển thị kỳ hóa đơn chưa thanh toán. Người dùng thanh toán toàn bộ số tiền của kỳ hóa đơn; giao dịch chỉ được thực hiện khi số dư ví đủ để thanh toán.'
       ],

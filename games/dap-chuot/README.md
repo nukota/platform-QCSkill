@@ -5,7 +5,7 @@
 - **Giai đoạn kiểm thử:** Phân tích yêu cầu (`analysis`)
 - **Kỹ năng luyện:** phân biệt thông tin nói rõ, ngầm hiểu và chưa rõ trong requirement
 
-> **Chờ duyệt:** requirement, 36 mệnh đề và lý do trong `data.js` lấy nguyên văn từ `de-dap-chuot.md`, bản nháp do AI soạn và chưa được duyệt. Bài nào còn `draft: true` thì game hiện dòng nhắc nội dung chờ duyệt.
+> Requirement, 36 mệnh đề và lý do trong `data.js` lấy nguyên văn từ `de-dap-chuot.md`.
 
 ## Cách chơi
 
@@ -19,9 +19,11 @@ Người chơi đọc requirement bao lâu tùy thích rồi mới bắt đầu.
 
 - **Điều khiển:** bấm vào con chuột, hoặc bấm phím số ghi ở hang. Có 6 hang, màn hình điện thoại có 4 hang.
 - **Mỗi đợt:** 12 con, gồm 6 con đúng loại và 6 con khác loại lấy ngẫu nhiên. Tối đa 3 con cùng lúc.
-- **Thời gian ngoi lên:** 3 giây cộng 0,4 giây cho mỗi từ, nên mệnh đề dài ở lại lâu hơn.
-- Requirement luôn nằm bên cạnh khi chơi. Giữa hai đợt được nghỉ, bấm mới chạy tiếp.
-- Chuyển sang tab khác hoặc thoát ra thì đợt đang chơi dừng lại. Vào lại, những con chưa xong ngoi lên lại từ đầu.
+- **Thời gian ngoi lên:** 3,6 giây cộng 0,48 giây cho mỗi từ, nên mệnh đề dài ở lại lâu hơn. Thanh nhỏ trên bảng của mỗi con cho biết nó còn ở lại bao lâu.
+- **Đổi đợt:** game không dừng. Thanh mục tiêu phía trên đổi màu, góc bãi chuột hiện chữ báo loại mới, và bãi trống 2,4 giây để kịp đọc.
+- **Thanh thời gian của ván:** chia thành 3 đoạn, vạch giữa hai đoạn là mốc đổi đợt. Đợt chưa tới thì để trắng, không lộ loại. Khi bãi trống, game tua nhanh tới con tiếp theo nên thanh có thể nhảy lên một đoạn.
+- Requirement luôn nằm bên cạnh khi chơi.
+- Chuyển sang tab khác hoặc thoát ra thì ván dừng lại. Vào lại và bấm **Chơi tiếp**, những con chưa xong ngoi lên lại từ đầu.
 
 ## Thắng, thua và tính điểm
 
@@ -36,20 +38,19 @@ Màn tổng kết liệt kê con đập nhầm và con để lọt, kèm loại 
 
 | Màn | Nội dung | Trạng thái |
 |---|---|---|
-| 1 | Nạp tiền điện thoại: 18 mệnh đề | Chạy được, mệnh đề chờ duyệt |
-| 2 | Thanh toán hóa đơn điện: 18 mệnh đề | Chạy được, mệnh đề chờ duyệt |
+| 1 | Nạp tiền điện thoại: 18 mệnh đề | Xong |
+| 2 | Thanh toán hóa đơn điện: 18 mệnh đề | Xong |
 
 ## Dữ liệu và file
 
 - `data.js`: các con số chỉnh độ khó ở đầu file, rồi tới `types` và `levels`. Thêm bài bằng cách thêm một phần tử vào `levels`:
   - `id`, `title`: mã và tên bài. Không đổi `id` sau khi đã có người chơi, vì điểm tốt nhất lưu theo `id`.
-  - `draft`: `true` khi mệnh đề chưa được duyệt. Duyệt xong thì xóa dòng này.
   - `requirement`: mỗi phần tử là một đoạn văn.
   - `statements`: mỗi mệnh đề có `id` không trùng trong bài, `type` là một `id` trong `types`, `text` và `reason`. Mỗi loại cần 6 mệnh đề, và mỗi mệnh đề chỉ được thuộc đúng một loại. Mọi mệnh đề đều viết thành câu khẳng định, vì câu hỏi làm lộ loại Chưa rõ.
 - `main.js`: luật chơi và vẽ màn hình. `style.css`: giao diện. `fonts.css`: font nhúng dạng base64.
 - Trạng thái lưu bằng `SkillLab.save`:
   - `level`: thứ tự bài đang mở, tính từ 0.
-  - `screen`: `intro`, `ready` (chờ bấm bắt đầu đợt), `play` hoặc `result`.
+  - `screen`: `intro`, `ready` (chờ bấm bắt đầu hoặc chơi tiếp), `play` hoặc `result`.
   - `wave`: đợt hiện tại, tính từ 0. `score`: điểm của ván đang chơi.
   - `waves`: 3 đợt của ván. Mỗi đợt có `type`, `deck` (id 12 mệnh đề theo thứ tự ngoi lên) và `results` (kết quả từng con: `hit`, `wrong`, `missed`, `passed`).
   - `best`: điểm cao nhất của từng bài.
