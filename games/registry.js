@@ -4,4 +4,5 @@
 // Khi git báo xung đột ở file này: giữ dòng của cả hai bên.
 window.GAMES = [
   'xep-mindmap',
+  'dap-chuot',
 ];
