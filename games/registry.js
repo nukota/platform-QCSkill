@@ -6,6 +6,7 @@ window.GAMES = [
   'phong-mo',
   'xep-mindmap',
   'dap-chuot',
+  'cua-khau',
   'dem-truc',
   'scenario-inspector',
 ];
